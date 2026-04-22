@@ -1,0 +1,101 @@
+services:
+  # Backend — Django + Daphne (HTTP + WebSocket)
+  - type: web
+    name: syncsphere-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: daphne -b 0.0.0.0 -p $PORT syncsphere.asgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: syncsphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: syncsphere-redis
+          type: redis
+          property: connectionString
+      - key: USE_S3
+        value: "False"
+      - key: FRONTEND_URL
+        value: "https://syncsphere-frontend.onrender.com"
+      - key: JWT_ACCESS_TOKEN_LIFETIME
+        value: "60"
+      - key: JWT_REFRESH_TOKEN_LIFETIME
+        value: "7"
+      # Email — fill these in Render dashboard
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "noreply@syncsphere.com"
+
+  # Celery Worker — async tasks (email notifications etc.)
+  - type: worker
+    name: syncsphere-celery
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A syncsphere worker -l info --concurrency 2
+    envVars:
+      - key: SECRET_KEY
+        fromService:
+          name: syncsphere-backend
+          type: web
+          envVarKey: SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: syncsphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: syncsphere-redis
+          type: redis
+          property: connectionString
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "noreply@syncsphere.com"
+
+  # Frontend — Next.js static site
+  - type: web
+    name: syncsphere-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: "https://syncsphere-backend.onrender.com/api"
+      - key: NEXT_PUBLIC_WS_URL
+        value: "wss://syncsphere-backend.onrender.com"
+      - key: PORT
+        value: "3000"
+
+  # Redis
+  - type: redis
+    name: syncsphere-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: syncsphere-db
+    plan: free

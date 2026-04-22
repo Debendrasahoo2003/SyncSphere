@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: 255 255 255;
+    --fg: 15 23 42;
+    --sidebar: 241 245 249;
+    --border: 226 232 240;
+  }
+  .dark {
+    --bg: 15 23 42;
+    --fg: 248 250 252;
+    --sidebar: 30 41 59;
+    --border: 51 65 85;
+  }
+  body {
+    @apply bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.slate.400') transparent;
+  }
+}
