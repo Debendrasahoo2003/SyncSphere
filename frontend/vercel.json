@@ -1,9 +1,5 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
-  "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_API_URL": "https://syncsphere-backend.onrender.com/api",
-    "NEXT_PUBLIC_WS_URL": "wss://syncsphere-backend.onrender.com"
-  }
+  "framework": "nextjs"
 }

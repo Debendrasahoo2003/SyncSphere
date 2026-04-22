@@ -1,0 +1,7 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "python manage.py migrate && python manage.py collectstatic --noinput && daphne -b 0.0.0.0 -p $PORT syncsphere.asgi:application"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
